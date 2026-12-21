@@ -757,13 +757,17 @@ def SEED(answer_latex,test_latex,expr_type,debug_mode=False):
 
             if a_val is not None and t_val is not None and a_unit and t_unit:
                 try:
-                    qa = a_val * ureg(a_unit)
-                    qt = t_val * ureg(t_unit)
-                    qt_conv = qt.to(qa.units)
-                    score = numeric_score_calc(Float(qt_conv.magnitude), Float(qa.magnitude))
-                    return score, -1, -1, -1
+                    qa = ureg.Quantity(a_val, a_unit)
+                    qt = ureg.Quantity(t_val, t_unit)
                 except Exception:
                     pass
+                else:
+                    try:
+                        qt_conv = qt.to(qa.units)
+                    except (pint.errors.DimensionalityError, pint.errors.OffsetUnitCalculusError):
+                        return 0, -1, -1, -1
+                    score = numeric_score_calc(Float(qt_conv.magnitude), Float(qa.magnitude))
+                    return score, -1, -1, -1
 
             try:
                 if a_val is None:
